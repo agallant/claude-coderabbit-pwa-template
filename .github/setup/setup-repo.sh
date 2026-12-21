@@ -136,6 +136,18 @@ else
   if [ "$pages_ok" = 1 ]; then
     url="$(gh api "repos/$repo/pages" --jq .html_url 2>/dev/null || true)"
     ok "Pages publishes gh-pages → ${url:-(URL appears after the first build)}"
+    # Show the live site as the repo's website (the link in its About box), unless one is set.
+    if ! homepage="$(gh api "repos/$repo" --jq '.homepage // ""' 2>/dev/null)"; then
+      warn "couldn't read the website link, so it was left unchanged; re-run this script to set it"
+    elif [ -n "$homepage" ]; then
+      ok "website link already set: $homepage"
+    elif [ -z "$url" ]; then
+      warn "website link not set: Pages has no URL yet; re-run this script after the first deploy"
+    elif try gh api -X PATCH "repos/$repo" -f homepage="$url"; then
+      ok "website link set to $url"
+    else
+      warn "couldn't set the website link; set it by hand: About (gear) → Use your GitHub Pages website"
+    fi
   else
     warn "couldn't enable Pages: $(tr -s '\n ' ' ' <<<"${pages_err:-unknown error}")"
     [ "$private" = true ] && warn "(Pages on private repos needs a paid plan.)"

@@ -91,7 +91,7 @@ Never ask the user for a token or to paste credentials; the workflow holds the o
 - **Label what needs the owner.** When a PR can't move without the repo owner (a repo setting,
   a gate that seems wrong, a decision such as a breaking bump), add the `needs human` label and
   comment on the PR with exactly what they need to do. If the question is whether the PR should
-  merge at all, also turn auto-merge off
+  merge at all, first turn auto-merge off
   (`gh api -X DELETE repos/<owner>/<repo>/pulls/<number>/ccr/auto_merge`) and turn it back on
   only if they decide it should merge; if they decide it shouldn't, close it. If it only waits
   on a setting, leave auto-merge on so it merges when that's fixed. Remove the label once
