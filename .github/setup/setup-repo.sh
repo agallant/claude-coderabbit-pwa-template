@@ -137,7 +137,7 @@ else
     url="$(gh api "repos/$repo/pages" --jq .html_url 2>/dev/null || true)"
     ok "Pages publishes gh-pages → ${url:-(URL appears after the first build)}"
     # Show the live site as the repo's website (the link in its About box), unless one is set.
-    homepage="$(jq -r '.homepage // ""' <<<"$info")"
+    homepage="$(gh api "repos/$repo" --jq '.homepage // ""' 2>/dev/null || jq -r '.homepage // ""' <<<"$info")"
     if [ -n "$homepage" ]; then
       ok "website link already set: $homepage"
     elif [ -z "$url" ]; then
